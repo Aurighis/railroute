@@ -1,0 +1,9 @@
+build/
+cache/
+temp/
+debug/
+.vscode/
+.cache/
+.debug/
+.env
+download.xml

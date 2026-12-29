@@ -1,0 +1,9 @@
+[submodule "vendor/curl"]
+	path = vendor/curl
+	url = https://github.com/curl/curl
+[submodule "vendor/libxml2"]
+	path = vendor/libxml2
+	url = https://github.com/GNOME/libxml2
+[submodule "vendor/SDL"]
+	path = vendor/SDL
+	url = https://github.com/libsdl-org/SDL
