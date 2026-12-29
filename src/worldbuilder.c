@@ -165,7 +165,6 @@ void cleanupRailwayTrackVec(RailwayTrackVec *vec) {
     }
 
     vec->length = 0;
-    free(vec);
 }
 
 RailwayNode* getRailwayNode(RailwayWorld *world, int osmId) {

@@ -5,6 +5,7 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_video.h>
+#include <errno.h>
 #define SDL_MAIN_USE_CALLBACKS 1  /* use the callbacks instead of main() */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -48,8 +49,8 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
         return SDL_APP_SUCCESS;
     }
     if (event->type == SDL_EVENT_KEY_DOWN && event->key.scancode == SDL_SCANCODE_SPACE) {
-        char *query = "data=[timeout:400];\n"
-            "area[\"name:en\"=\"Montenegro\"]->.boundaryarea;\n"
+        const char *queryFormat = "data=[timeout:400];\n"
+            "area[\"name:en\"=\"%s\"]->.boundaryarea;\n"
             "(\n"
             "way[\"railway\"=\"rail\"](area.boundaryarea);\n"
             "way[\"railway\"=\"narrow_gauge\"](area.boundaryarea);\n"
@@ -57,16 +58,18 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
             "out meta geom;\n"
             ">;\n"
             "out skel qt;";
+        const char* country = "Montenegro";
+        size_t needed = snprintf(NULL, 0, queryFormat, country, strerror(errno), errno) + 1;
+        char *queryBuffer = malloc(needed);
+        sprintf(queryBuffer, queryFormat, country, strerror(errno), errno);
+
         WebResponse data;
-        bool dataResponse = callOverpassAPI(query, getenv("OVERPASS_API_KEY"), &data); // TODO: Check that the key isn't null!
+        bool dataResponse = callOverpassAPI(queryBuffer, getenv("OVERPASS_API_KEY"), &data); // TODO: Check that the key isn't null!
+        free(queryBuffer);
     }
     if (event->type == SDL_EVENT_KEY_DOWN && event->key.scancode == SDL_SCANCODE_M) {
         loadWorld("download.xml", &world);
-        for(int i = 0; i < world.trackVec.length; i++) {
-            log_debug("%d <-- %d", world.trackVec.tracks[i].railwaySpeed, i);
-        }
     }
-
 
     return SDL_APP_CONTINUE;
 }
